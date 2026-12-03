@@ -15,6 +15,8 @@ import UserAccounts from './pages/UserAccounts'
 import AssessmentSections from './pages/AssessmentSections'
 import ScaleLibrary from './pages/ScaleLibrary'
 import Rooms from './pages/Rooms'
+import FamilyQuestionnaire from './pages/FamilyQuestionnaire'
+import ScheduleReview from './pages/ScheduleReview'
 import { navItems } from './navItems'
 
 const pageComponents = {
@@ -37,6 +39,8 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
+        <Route path="/family-questionnaire" element={<FamilyQuestionnaire />} />
+        <Route path="/schedule-review" element={<ScheduleReview />} />
         <Route path="/goal-template-builder" element={<GoalTemplateBuilder />} />
         {navItems.slice(1).map(({ path, label }) => {
           const PageComponent = pageComponents[path]

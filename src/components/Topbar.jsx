@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Bell, CalendarDays, FileText, Menu, X } from 'lucide-react'
 import { navItems } from '../navItems'
 
 export default function Topbar({ onMenuClick }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const isFamilyPortal = ['/family-questionnaire', '/schedule-review'].includes(pathname)
   const current = navItems.find((item) => item.path === pathname)
-  const pageName = current ? current.title || current.label : ''
+  const pageName = isFamilyPortal
+    ? pathname === '/schedule-review' ? 'Parent · Your appointments' : 'Parent · Requested questionnaire'
+    : current ? current.title || current.label : ''
+  const [workspace, setWorkspace] = useState('Administration')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const notificationsRef = useRef(null)
 
@@ -17,6 +22,10 @@ export default function Topbar({ onMenuClick }) {
     if (notificationsOpen && !dialog.open) dialog.showModal()
     if (!notificationsOpen && dialog.open) dialog.close()
   }, [notificationsOpen])
+
+  useEffect(() => {
+    setWorkspace(isFamilyPortal ? 'Parent & family' : 'Administration')
+  }, [isFamilyPortal])
 
   return (
     <>
@@ -32,7 +41,10 @@ export default function Topbar({ onMenuClick }) {
         <div className="top-controls">
           <label className="role-control">
             Workspace
-            <select defaultValue="Administration">
+            <select
+              value={workspace}
+              onChange={(event) => setWorkspace(event.target.value)}
+            >
               <option>Clinical team</option>
               <option>Therapist</option>
               <option>Parent &amp; family</option>
@@ -48,7 +60,7 @@ export default function Topbar({ onMenuClick }) {
           >
             <Bell className="icon" />
           </button>
-          <div className="user-avatar">AD</div>
+          <div className="user-avatar">{isFamilyPortal ? 'JM' : 'AD'}</div>
         </div>
       </header>
 
@@ -78,7 +90,14 @@ export default function Topbar({ onMenuClick }) {
               <h3>Requested questionnaire</h3>
               <p>Guardian input requested</p>
             </div>
-            <button type="button" className="btn secondary small" onClick={() => setNotificationsOpen(false)}>
+            <button
+              type="button"
+              className="btn secondary small"
+              onClick={() => {
+                setNotificationsOpen(false)
+                navigate('/family-questionnaire')
+              }}
+            >
               Open
             </button>
           </div>
@@ -88,7 +107,14 @@ export default function Topbar({ onMenuClick }) {
               <h3>Schedule ready for review</h3>
               <p>Proposed physiotherapy sessions</p>
             </div>
-            <button type="button" className="btn secondary small" onClick={() => setNotificationsOpen(false)}>
+            <button
+              type="button"
+              className="btn secondary small"
+              onClick={() => {
+                setNotificationsOpen(false)
+                navigate('/schedule-review')
+              }}
+            >
               Review
             </button>
           </div>
