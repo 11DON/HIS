@@ -3,17 +3,17 @@ import { Link, useLocation } from 'react-router-dom'
 import { House, Save, Target } from 'lucide-react'
 
 const availableParameters = [
-  '[STAIRS_NUMBER]',
-  '[ASSISTANCE]',
-  '[TIMEFRAME]',
-  '[SUCCESS_TRIALS]',
-  '[TOTAL_TRIALS]',
-  '[SURFACE_TYPE]',
-  '[DISTANCE_VALUE]',
-  '[DISTANCE_UNIT]',
-  '[POSTURE]',
-  '[CONDITION]',
-  '[DURATION]',
+  { token: '[STAIRS_NUMBER]', label: 'Stairs number', options: ['1', '2', '4', '6', '8', '10'] },
+  { token: '[ASSISTANCE]', label: 'Assistance', options: ['no assistance', 'verbal cues', 'minimal assistance', 'moderate assistance', 'maximal assistance'] },
+  { token: '[TIMEFRAME]', label: 'Timeframe', options: ['2', '4', '6', '8', '12'] },
+  { token: '[SUCCESS_TRIALS]', label: 'Success trials', options: ['1', '2', '3', '4', '5'] },
+  { token: '[TOTAL_TRIALS]', label: 'Total trials', options: ['5', '6', '8', '10'] },
+  { token: '[SURFACE_TYPE]', label: 'Surface type', options: ['level surface', 'uneven surface', 'carpeted surface', 'grass'] },
+  { token: '[DISTANCE_VALUE]', label: 'Distance', options: ['10', '25', '50', '100'] },
+  { token: '[DISTANCE_UNIT]', label: 'Distance unit', options: ['feet', 'meters'] },
+  { token: '[POSTURE]', label: 'Posture', options: ['standing', 'sitting', 'kneeling', 'half-kneeling'] },
+  { token: '[CONDITION]', label: 'Condition', options: ['stable surface', 'level surface', 'compliant surface'] },
+  { token: '[DURATION]', label: 'Duration', options: ['5', '10', '15', '30', '60'] },
 ]
 
 export default function GoalTemplateBuilder() {
@@ -26,6 +26,13 @@ export default function GoalTemplateBuilder() {
   const [active, setActive] = useState(true)
   const [template, setTemplate] = useState(
     'Child will ascend [STAIRS_NUMBER] stairs using [ASSISTANCE] with alternating feet in [SUCCESS_TRIALS]/[TOTAL_TRIALS] trials within [TIMEFRAME] weeks.'
+  )
+  const [parameterValues, setParameterValues] = useState(() =>
+    Object.fromEntries(availableParameters.map(({ token }) => [token, token]))
+  )
+  const preview = availableParameters.reduce(
+    (currentTemplate, { token }) => currentTemplate.split(token).join(parameterValues[token]),
+    template
   )
 
   return (
@@ -95,19 +102,35 @@ export default function GoalTemplateBuilder() {
           </label>
         </div>
 
+        <section aria-labelledby="template-preview-heading">
+          <h3 id="template-preview-heading">Live preview</h3>
+          <div className="template-preview" aria-live="polite">
+            {preview || 'Your template preview will appear here.'}
+          </div>
+        </section>
+
         <div style={{ marginTop: 24 }}>
-          <h3 style={{ marginBottom: 14 }}>Available parameters</h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {availableParameters.map((parameter) => (
-              <button
-                type="button"
-                className="badge"
-                key={parameter}
-                onClick={() => setTemplate((current) => `${current} ${parameter}`)}
-              >
-                {parameter}
-              </button>
-            ))}
+          <h3 style={{ marginBottom: 14 }}>Parameters</h3>
+
+          <div className="form-grid">
+            {availableParameters
+              .filter(({ token }) => template.includes(token))
+              .map(({ token, label, options }) => (
+                <label className="field" key={token}>
+                  <span>{label}</span>
+                  <select
+                    value={parameterValues[token]}
+                    onChange={(event) =>
+                      setParameterValues((current) => ({ ...current, [token]: event.target.value }))
+                    }
+                  >
+                    <option value={token}>{token.slice(1, -1)}</option>
+                    {options.map((option) => (
+                      <option key={option} value={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
           </div>
         </div>
 
