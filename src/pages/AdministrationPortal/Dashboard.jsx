@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Sun, DoorClosed, ChevronRight, Building2, UserPlus, FileText } from 'lucide-react'
-import MetricCard from '../components/MetricCard'
-import { navItems } from '../navItems'
-import { dashboardStats, maintenanceNotice } from '../data/mockData'
+import MetricCard from '../../components/MetricCard'
+import { navItems } from '../../navItems'
+import { dashboardStats, maintenanceNotice } from '../../data/mockData'
 
 const statIcons = {
   branches: Building2,

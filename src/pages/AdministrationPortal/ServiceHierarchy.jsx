@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { House, Plus } from 'lucide-react'
-import { navItems } from '../navItems'
-import { serviceHierarchy } from '../data/serviceHierarchy'
-import AddServiceItemDialog from '../components/AddServiceItemDialog'
+import { navItems } from '../../navItems'
+import { serviceHierarchy } from '../../data/serviceHierarchy'
+import AddServiceItemDialog from '../../components/AddServiceItemDialog'
 
 // Reuse the same icon the sidebar uses for this page
 const PageIcon = navItems.find((item) => item.path === '/service-hierarchy').icon

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Save, X } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Save, X } from 'lucide-react'
 
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const appointmentDays = new Set([3, 7, 10, 14, 17, 21, 24, 28])
@@ -15,10 +15,10 @@ export default function ScheduleReview() {
   const [month, setMonth] = useState(() => new Date(2026, 11, 1))
   const [selectedDate, setSelectedDate] = useState('2026-12-31')
   const [feedback, setFeedback] = useState('')
-  const [changeDialogOpen, setChangeDialogOpen] = useState(false)
-  const [changeReason, setChangeReason] = useState('')
+  const [cancellationDialogOpen, setCancellationDialogOpen] = useState(false)
+  const [cancellationReason, setCancellationReason] = useState('')
   const [reasonError, setReasonError] = useState('')
-  const changeDialogRef = useRef(null)
+  const cancellationDialogRef = useRef(null)
 
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
@@ -41,12 +41,12 @@ export default function ScheduleReview() {
   ]
 
   useEffect(() => {
-    const dialog = changeDialogRef.current
+    const dialog = cancellationDialogRef.current
     if (!dialog) return
 
-    if (changeDialogOpen && !dialog.open) dialog.showModal()
-    if (!changeDialogOpen && dialog.open) dialog.close()
-  }, [changeDialogOpen])
+    if (cancellationDialogOpen && !dialog.open) dialog.showModal()
+    if (!cancellationDialogOpen && dialog.open) dialog.close()
+  }, [cancellationDialogOpen])
 
   function moveMonth(offset) {
     const nextMonth = new Date(year, monthIndex + offset, 1)
@@ -54,16 +54,16 @@ export default function ScheduleReview() {
     setSelectedDate(toDateKey(nextMonth))
   }
 
-  function saveChangeRequest(event) {
+  function saveCancellationRequest(event) {
     event.preventDefault()
-    if (!changeReason.trim()) {
-      setReasonError('Enter a reason for the schedule change.')
+    if (!cancellationReason.trim()) {
+      setReasonError('Enter a reason for cancellation.')
       return
     }
 
     setReasonError('')
-    setFeedback('Change request saved as a local draft.')
-    setChangeDialogOpen(false)
+    setFeedback('Cancellation request saved as a local draft.')
+    setCancellationDialogOpen(false)
   }
 
   return (
@@ -146,17 +146,10 @@ export default function ScheduleReview() {
             <button
               type="button"
               className="btn secondary"
-              onClick={() => setChangeDialogOpen(true)}
+              style={{ borderColor: '#e7c2bd', color: '#b04b3d' }}
+              onClick={() => setCancellationDialogOpen(true)}
             >
-              Request a change
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setFeedback('Schedule approved in this local preview.')}
-            >
-              <Check className="icon" />
-              Approve schedule
+              Request cancellation
             </button>
           </div>
           {feedback && <small role="status">{feedback}</small>}
@@ -219,37 +212,37 @@ export default function ScheduleReview() {
       </div>
 
       <dialog
-        ref={changeDialogRef}
-        aria-labelledby="change-request-heading"
-        onClose={() => setChangeDialogOpen(false)}
+        ref={cancellationDialogRef}
+        aria-labelledby="cancellation-request-heading"
+        onClose={() => setCancellationDialogOpen(false)}
         onClick={(event) => {
-          if (event.target === changeDialogRef.current) setChangeDialogOpen(false)
+          if (event.target === cancellationDialogRef.current) setCancellationDialogOpen(false)
         }}
       >
         <div className="modal-heading">
           <div>
-            <h2 id="change-request-heading">Request a schedule change</h2>
+            <h2 id="cancellation-request-heading">Request cancellation</h2>
             <p>Jana Mohamed Ismail · GKC-00428 · Local draft</p>
           </div>
           <button
             type="button"
             className="icon-button"
-            aria-label="Close change request"
-            onClick={() => setChangeDialogOpen(false)}
+            aria-label="Close cancellation request"
+            onClick={() => setCancellationDialogOpen(false)}
           >
             <X className="icon" />
           </button>
         </div>
-        <form id="schedule-change-form" onSubmit={saveChangeRequest}>
+        <form id="cancellation-request-form" onSubmit={saveCancellationRequest}>
           <div className="modal-body">
             <label className="field wide">
-              <span>Reason for change *</span>
+              <span>Reason for cancellation *</span>
               <textarea
                 rows={4}
                 required
-                value={changeReason}
+                value={cancellationReason}
                 onChange={(event) => {
-                  setChangeReason(event.target.value)
+                  setCancellationReason(event.target.value)
                   setReasonError('')
                 }}
               />
@@ -260,11 +253,11 @@ export default function ScheduleReview() {
         <div className="modal-footer">
           <small>No information is sent to a server.</small>
           <div className="actions">
-            <button type="button" className="btn secondary" onClick={() => setChangeDialogOpen(false)}>
+            <button type="button" className="btn secondary" onClick={() => setCancellationDialogOpen(false)}>
               Cancel
             </button>
-            <button type="submit" form="schedule-change-form" className="btn">
-              <Save className="icon" /> Save draft
+            <button type="submit" form="cancellation-request-form" className="btn">
+              <Save className="icon" /> Send request
             </button>
           </div>
         </div>

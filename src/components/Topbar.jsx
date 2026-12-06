@@ -6,12 +6,59 @@ import { navItems } from '../navItems'
 export default function Topbar({ onMenuClick }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const isFamilyPortal = ['/family-questionnaire', '/schedule-review'].includes(pathname)
+  const isFamilyPortal = pathname.startsWith('/family-') || pathname === '/schedule-review'
+  const isTherapistPortal = pathname.startsWith('/therapist-')
+  const isExternalPhysicianPortal = pathname.startsWith('/external-physician-')
+  const isClinicalPortal = pathname === '/clinical-team'
+    || pathname.startsWith('/clinical-')
   const current = navItems.find((item) => item.path === pathname)
+  const clinicalPageNames = {
+    '/clinical-team': 'Clinical team dashboard',
+    '/clinical-patients': 'Clinical team · Patients',
+    '/clinical-task-inbox': 'Clinical team · Task inbox',
+    '/clinical-assessments': 'Clinical team · Assessments',
+    '/clinical-plans-goals': 'Clinical team · Manage care tasks',
+    '/clinical-scheduling': 'Clinical team · Scheduling',
+  }
+  const familyPageNames = {
+    '/family-portal': 'Your family home',
+    '/family-home-activities': 'Parent · Home exercise program',
+    '/family-messages': 'Parent · Messages',
+    '/family-progress': 'Parent · Your child’s progress',
+    '/family-milestones': 'Parent · Milestones',
+    '/family-add-child': 'Parent · Add a child',
+    '/family-faqs': 'Parent · FAQs',
+    '/schedule-review': 'Parent · Your appointments',
+    '/family-questionnaire': 'Parent · Requested questionnaire',
+  }
+  const therapistPageNames = {
+    '/therapist-portal': 'My clinical day',
+    '/therapist-patients': 'Therapist · Patients',
+    '/therapist-session-calendar': 'Therapist · Session calendar',
+    '/therapist-record-measures': 'Therapist · Record measures',
+    '/therapist-care-plans': 'Therapist · Care plans',
+    '/therapist-messages': 'Therapist · Messages',
+  }
+  const externalPhysicianPageNames = {
+    '/external-physician-referral': 'Physician · New referral',
+    '/external-physician-medication-records': 'Physician · Medication records',
+  }
   const pageName = isFamilyPortal
-    ? pathname === '/schedule-review' ? 'Parent · Your appointments' : 'Parent · Requested questionnaire'
-    : current ? current.title || current.label : ''
-  const [workspace, setWorkspace] = useState('Administration')
+    ? familyPageNames[pathname] || 'Parent · Family portal'
+    : isTherapistPortal
+      ? therapistPageNames[pathname] || 'Therapist workspace'
+      : isExternalPhysicianPortal
+        ? externalPhysicianPageNames[pathname] || 'Physician workspace'
+        : clinicalPageNames[pathname] || (current ? current.title || current.label : '')
+  const [workspace, setWorkspace] = useState(
+    isFamilyPortal
+      ? 'Parent & family'
+      : isTherapistPortal
+        ? 'Therapist'
+        : isExternalPhysicianPortal
+          ? 'External physician'
+          : isClinicalPortal ? 'Clinical team' : 'Administration'
+  )
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const notificationsRef = useRef(null)
 
@@ -24,8 +71,16 @@ export default function Topbar({ onMenuClick }) {
   }, [notificationsOpen])
 
   useEffect(() => {
-    setWorkspace(isFamilyPortal ? 'Parent & family' : 'Administration')
-  }, [isFamilyPortal])
+    setWorkspace(
+      isFamilyPortal
+        ? 'Parent & family'
+        : isTherapistPortal
+          ? 'Therapist'
+          : isExternalPhysicianPortal
+            ? 'External physician'
+            : isClinicalPortal ? 'Clinical team' : 'Administration'
+    )
+  }, [isFamilyPortal, isTherapistPortal, isExternalPhysicianPortal, isClinicalPortal])
 
   return (
     <>
@@ -43,7 +98,15 @@ export default function Topbar({ onMenuClick }) {
             Workspace
             <select
               value={workspace}
-              onChange={(event) => setWorkspace(event.target.value)}
+              onChange={(event) => {
+                const nextWorkspace = event.target.value
+                setWorkspace(nextWorkspace)
+                if (nextWorkspace === 'Clinical team') navigate('/clinical-team')
+                if (nextWorkspace === 'Administration') navigate('/')
+                if (nextWorkspace === 'Parent & family') navigate('/family-portal')
+                if (nextWorkspace === 'Therapist') navigate('/therapist-portal')
+                if (nextWorkspace === 'External physician') navigate('/external-physician-referral')
+              }}
             >
               <option>Clinical team</option>
               <option>Therapist</option>
@@ -60,7 +123,9 @@ export default function Topbar({ onMenuClick }) {
           >
             <Bell className="icon" />
           </button>
-          <div className="user-avatar">{isFamilyPortal ? 'JM' : 'AD'}</div>
+          <div className="user-avatar">
+            {isFamilyPortal ? 'JM' : isTherapistPortal ? 'AM' : isExternalPhysicianPortal ? 'EP' : 'AD'}
+          </div>
         </div>
       </header>
 

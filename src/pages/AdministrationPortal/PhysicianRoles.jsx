@@ -1,6 +1,6 @@
 import { Calendar, House, Save } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import PhysicianContext from '../components/PhysicianContext'
+import PhysicianContext from '../../components/PhysicianContext'
 
 const clinicOptions = ['6th October', 'Heliopolis', 'Green Kiddie Care']
 const roleOptions = ['Therapist', 'Senior therapist', 'Clinic administrator']
