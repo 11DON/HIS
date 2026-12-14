@@ -6,6 +6,7 @@ import Guardians from './Guardians'
 import PatientHistory from './PatientHistory'
 import MedicalHistory from './MedicalHistory'
 import IepAvailability from './IepAvailability'
+import InteropPanel from './InteropPanel'
 import {
   initialMainData,
   initialGuardians,
@@ -84,6 +85,8 @@ export default function PatientRecord() {
         </div>
         <span className="arabic-name" style={{ marginInlineStart: 'auto' }}>جنا محمد إسماعيل</span>
       </section>
+
+      <InteropPanel patientId={patientId} />
 
       <nav className="patient-tabs" aria-label="Patient record sections">
         {tabs.map((tab) => (

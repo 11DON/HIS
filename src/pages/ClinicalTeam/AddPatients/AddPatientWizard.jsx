@@ -7,6 +7,8 @@ import PatientHistory from './PatientHistory'
 import MedicalHistory from './MedicalHistory'
 import IepAvailability from './IepAvailability'
 
+const API_BASE_URL = 'http://localhost:8080'
+
 export const initialMainData = {
   patientName: 'Jana Mohamed Ismail',
   arabicName: 'جنا محمد إسماعيل',
@@ -79,6 +81,10 @@ export const initialIepAvailability = {
 export default function AddPatientWizard({ onCancel, familyPortal = false }) {
   const [step, setStep] = useState(0)
   const [mainData, setMainData] = useState(initialMainData)
+  const [backendTestLoading, setBackendTestLoading] = useState(false)
+  const [backendTestSucceeded, setBackendTestSucceeded] = useState(false)
+  const [backendTestMessage, setBackendTestMessage] = useState('')
+  const [backendTestError, setBackendTestError] = useState(false)
   const [guardians, setGuardians] = useState([{
     englishName: 'Mohamed Ismail Sayed',
     arabicName: 'محمد إسماعيل سيد',
@@ -222,6 +228,43 @@ export default function AddPatientWizard({ onCancel, familyPortal = false }) {
     }))
   }
 
+  async function testBackend() {
+    setBackendTestLoading(true)
+    setBackendTestMessage('')
+    setBackendTestError(false)
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/patients`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nationalId: mainData.nationalId,
+          arabicName: mainData.arabicName,
+          englishName: mainData.patientName,
+          phone: guardians[0]?.phone || '',
+          city: mainData.governorate,
+          birthDate: mainData.birthDate,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
+
+      const patient = await response.json()
+      setBackendTestSucceeded(true)
+      setBackendTestMessage(
+        `Patient created successfully${patient.id ? ` (ID: ${patient.id})` : ''}. Close the wizard to see it in the patients list.`
+      )
+    } catch (error) {
+      console.error('Could not create patient through the backend:', error)
+      setBackendTestError(true)
+      setBackendTestMessage('Could not create the patient. Check the backend connection and try again.')
+    } finally {
+      setBackendTestLoading(false)
+    }
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -262,11 +305,23 @@ export default function AddPatientWizard({ onCancel, familyPortal = false }) {
         <IepAvailability availability={iepAvailability} onChange={updateIepDay} />
       )}
 
+      {backendTestMessage && (
+        <p
+          role={backendTestError ? 'alert' : 'status'}
+          style={{ color: backendTestError ? 'var(--danger)' : 'var(--primary)', marginTop: '12px' }}
+        >
+          {backendTestMessage}
+        </p>
+      )}
+
       <WizardFooter
         step={step}
         onCancel={onCancel}
         onPrevious={() => goToStep(step - 1)}
         onNext={() => goToStep(Math.min(step + 1, 4))}
+        onTestBackend={!familyPortal ? testBackend : undefined}
+        backendTestLoading={backendTestLoading}
+        backendTestSucceeded={backendTestSucceeded}
       />
     </>
   )

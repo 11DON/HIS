@@ -1,0 +1,52 @@
+.interop-panel {
+    margin-top: 20px
+}
+
+.interop-panel .card-head {
+    justify-content: flex-start
+}
+
+.interop-panel .card-head p {
+    margin-top: 5px;
+    color: var(--muted)
+}
+
+.interop-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px
+}
+
+.interop-result {
+    min-width: 0
+}
+
+.interop-result h3 {
+    margin-bottom: 8px
+}
+
+.interop-result pre {
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: 12px/1.5 ui-monospace, Consolas, monospace;
+    white-space: pre
+}
+
+.interop-error {
+    margin-top: 12px;
+    color: var(--danger)
+}
+
+@media (max-width: 760px) {
+    .interop-results {
+        grid-template-columns: 1fr
+    }
+}
